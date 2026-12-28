@@ -6,6 +6,7 @@ import { HttpError } from "./lib/http-error.js";
 import { authenticate } from "./middleware/auth.js";
 import { adminMenu } from "./modules/menu/admin.routes.js";
 import { vendorMenu } from "./modules/menu/vendor.routes.js";
+import { publicMenu } from "./modules/menu/public.routes.js";
 
 const app = express();
 app.use(express.json());
@@ -21,6 +22,7 @@ app.get("/api/me", authenticate, (_req, res) => {
 
 app.use("/api/vendor/menu", vendorMenu);
 app.use("/api/admin/menu", adminMenu);
+app.use("/api/menu", publicMenu);
 
 const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
   if (error instanceof HttpError) return void res.status(error.status).json({ message: error.message });
