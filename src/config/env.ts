@@ -6,8 +6,12 @@ function required(key: string) {
   return value;
 }
 
+const clientUrl = process.env.VERCEL
+  ? "https://pizzahub-client-ruddy.vercel.app"
+  : required("CLIENT_URL").replace(/\/+$/, "");
+
 export const env = {
   port: Number(process.env.PORT) || 5000,
-  clientUrl: required("CLIENT_URL").replace(/\/+$/, ""),
+  clientUrl,
   mongoUri: required("MONGODB_URI"),
 };
