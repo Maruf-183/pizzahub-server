@@ -9,8 +9,10 @@ import { vendorMenu } from "./modules/menu/vendor.routes.js";
 import { publicMenu } from "./modules/menu/public.routes.js";
 import { adminRoutes, profileRoutes, statsRoutes } from "./modules/account/routes.js";
 import { orderRoutes } from "./modules/orders/routes.js";
+import { paymentRoutes, webhookRoutes } from "./modules/payments/routes.js";
 
 const app = express();
+app.use("/api/payments/webhook", webhookRoutes);
 app.use(express.json());
 
 app.get("/health", (_req, res) => {
@@ -26,6 +28,7 @@ app.use("/api/vendor/menu", vendorMenu);
 app.use("/api/admin/menu", adminMenu);
 app.use("/api/menu", publicMenu);
 app.use("/api/orders", orderRoutes);
+app.use("/api/payments", paymentRoutes);
 app.use("/api/stats", statsRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/admin", adminRoutes);
