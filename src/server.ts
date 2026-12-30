@@ -7,6 +7,8 @@ import { authenticate } from "./middleware/auth.js";
 import { adminMenu } from "./modules/menu/admin.routes.js";
 import { vendorMenu } from "./modules/menu/vendor.routes.js";
 import { publicMenu } from "./modules/menu/public.routes.js";
+import { adminRoutes, profileRoutes, statsRoutes } from "./modules/account/routes.js";
+import { orderRoutes } from "./modules/orders/routes.js";
 
 const app = express();
 app.use(express.json());
@@ -23,6 +25,10 @@ app.get("/api/me", authenticate, (_req, res) => {
 app.use("/api/vendor/menu", vendorMenu);
 app.use("/api/admin/menu", adminMenu);
 app.use("/api/menu", publicMenu);
+app.use("/api/orders", orderRoutes);
+app.use("/api/stats", statsRoutes);
+app.use("/api/profile", profileRoutes);
+app.use("/api/admin", adminRoutes);
 
 const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
   if (error instanceof HttpError) return void res.status(error.status).json({ message: error.message });
