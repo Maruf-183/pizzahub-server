@@ -3,6 +3,7 @@ import { ObjectId, type Document } from "mongodb";
 import { z } from "zod";
 import { db } from "../../config/db.js";
 import { HttpError } from "../../lib/http-error.js";
+import { sendMail } from "../../lib/mail.js";
 import { authenticate, requireRole } from "../../middleware/auth.js";
 
 const orders = db.collection("orders");
@@ -101,5 +102,11 @@ orderRoutes.patch("/:id/cancel", requireRole("customer"), async (req, res) => {
 orderRoutes.patch("/:id/status", requireRole("vendor"), async (req, res) => {
   const { status } = z.object({ status: z.enum(["accepted", "rejected"]) }).parse(req.body);
   await changeStatus(String(req.params.id), { vendorId: res.locals.user._id }, status);
+  const order = await orders.findOne({ _id: new ObjectId(String(req.params.id)) });
+  const customer = await db.collection("users").findOne({ _id: order?.customerId });
+  if (customer) {
+    await sendMail(customer.email, `Your PizzaHub order was ${status}`,
+      `Hi ${customer.name}, your order for ${order?.deliveryDate} was ${status}.`);
+  }
   res.json({ message: `Order ${status}` });
 });

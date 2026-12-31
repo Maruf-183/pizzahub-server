@@ -8,6 +8,7 @@ import { adminMenu } from "./modules/menu/admin.routes.js";
 import { vendorMenu } from "./modules/menu/vendor.routes.js";
 import { publicMenu } from "./modules/menu/public.routes.js";
 import { adminRoutes, profileRoutes, statsRoutes } from "./modules/account/routes.js";
+import { favoriteRoutes, reviewRoutes } from "./modules/engage/routes.js";
 import { orderRoutes } from "./modules/orders/routes.js";
 import { paymentRoutes, webhookRoutes } from "./modules/payments/routes.js";
 
@@ -28,6 +29,8 @@ app.use("/api/vendor/menu", vendorMenu);
 app.use("/api/admin/menu", adminMenu);
 app.use("/api/menu", publicMenu);
 app.use("/api/orders", orderRoutes);
+app.use("/api/reviews", reviewRoutes);
+app.use("/api/favorites", favoriteRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/stats", statsRoutes);
 app.use("/api/profile", profileRoutes);
