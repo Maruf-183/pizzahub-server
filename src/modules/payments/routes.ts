@@ -10,8 +10,9 @@ const users = db.collection("users");
 const transactions = db.collection("transactions");
 
 function getStripe() {
-  if (!process.env.STRIPE_SECRET_KEY) throw new HttpError(503, "Payments are not configured");
-  return new Stripe(process.env.STRIPE_SECRET_KEY);
+  const key = process.env.STRIPE_SECRET_KEY?.trim();
+  if (!key) throw new HttpError(503, "Payments are not configured");
+  return new Stripe(key);
 }
 
 async function syncSubscription(subscriptionId: string) {
@@ -54,7 +55,8 @@ webhookRoutes.post("/", raw({ type: "application/json" }), async (req, res) => {
     event = stripe.webhooks.constructEvent(
       req.body, req.headers["stripe-signature"] as string, process.env.STRIPE_WEBHOOK_SECRET!.trim(),
     );
-  } catch (error) { console.error("webhook-debug", (error as Error).message, Buffer.isBuffer(req.body), process.env.STRIPE_WEBHOOK_SECRET?.trim().length); throw new HttpError(400, "Invalid webhook signature");
+  } catch {
+    throw new HttpError(400, "Invalid webhook signature");
   }
 
   if (event.type === "checkout.session.completed") {
