@@ -52,10 +52,9 @@ webhookRoutes.post("/", raw({ type: "application/json" }), async (req, res) => {
   let event: Stripe.Event;
   try {
     event = stripe.webhooks.constructEvent(
-      req.body, req.headers["stripe-signature"] as string, process.env.STRIPE_WEBHOOK_SECRET!,
+      req.body, req.headers["stripe-signature"] as string, process.env.STRIPE_WEBHOOK_SECRET!.trim(),
     );
-  } catch {
-    throw new HttpError(400, "Invalid webhook signature");
+  } catch (error) { console.error("webhook-debug", (error as Error).message, Buffer.isBuffer(req.body), process.env.STRIPE_WEBHOOK_SECRET?.trim().length); throw new HttpError(400, "Invalid webhook signature");
   }
 
   if (event.type === "checkout.session.completed") {
@@ -142,3 +141,4 @@ paymentRoutes.post("/cancel", async (_req, res) => {
   await getStripe().subscriptions.update(last.stripeSubscriptionId, { cancel_at_period_end: true });
   res.json({ message: "Subscription will end after the current period" });
 });
+
